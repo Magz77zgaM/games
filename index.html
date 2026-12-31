@@ -3,46 +3,103 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Мои настольные игры</title>
+<title>Настолки</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik+Mono+One&display=swap">
+<script>
+  const THEME_KEY = 'games-theme';
+  const darkQuery = matchMedia('(prefers-color-scheme: dark)');
+  let themeChoice = 'system';
+  try { themeChoice = localStorage.getItem(THEME_KEY) || 'system'; } catch {}
+  function applyTheme() {
+    const dark = themeChoice === 'dark' || (themeChoice === 'system' && darkQuery.matches);
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  }
+  applyTheme();
+  darkQuery.addEventListener('change', applyTheme);
+</script>
 <style>
-  :root { --bg:#f6f2ea; --card:#fff; --text:#2b2622; --muted:#766c62; --accent:#a8461f; --line:#e2d9cb; }
+  :root { color-scheme:light; --bg:#f6f2ea; --card:#fff; --text:#2b2622; --muted:#6f655b; --accent:#a8461f; --line:#e2d9cb; }
+  :root[data-theme="dark"] { color-scheme:dark; --bg:#171a1f; --card:#22272e; --text:#f0ece5; --muted:#aaa49b; --accent:#f09468; --line:#39404a; }
   * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
   body { margin:0; background:var(--bg); color:var(--text); font:16px/1.5 system-ui,sans-serif; }
-  .wrap { max-width:1100px; margin:0 auto; padding:24px 16px 60px; }
-  h1 { margin:0; }
-  #count { color:var(--muted); margin:4px 0 20px; }
-  .bar { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:20px; }
+  .wrap { max-width:1100px; margin:0 auto; padding:20px 16px 60px; }
+  .top { display:flex; justify-content:flex-end; }
+  .top select { width:auto; }
+
+  .logo { display:flex; justify-content:center; gap:4px; margin:26px 0 30px; perspective:600px; }
+  .logo span { display:grid; place-items:center; width:clamp(30px,9.5vw,68px); aspect-ratio:1; border-radius:20%;
+    background:var(--c); color:#fff; font:clamp(18px,5.6vw,40px)/1 'Rubik Mono One',Impact,sans-serif;
+    box-shadow:0 7px 0 var(--d), 0 14px 16px #0005; transform:rotateX(24deg) rotate(var(--r)) translateY(var(--y));
+    animation:drop .6s backwards cubic-bezier(.3,1.5,.6,1); }
+  .logo span:nth-child(4n+1) { --c:#c8452d; --d:#842a1a; --r:-7deg; --y:0px; }
+  .logo span:nth-child(4n+2) { --c:#22788a; --d:#124955; --r:5deg; --y:-7px; animation-delay:.08s; }
+  .logo span:nth-child(4n+3) { --c:#a86a00; --d:#6b4300; --r:-3deg; --y:5px; animation-delay:.16s; }
+  .logo span:nth-child(4n) { --c:#4f7a35; --d:#304d1e; --r:8deg; --y:-3px; animation-delay:.24s; }
+  .logo .die { --c:#fff8e8; --d:#b9aa8b; background:
+    radial-gradient(circle at 25% 25%,#2b2622 9%,transparent 11%),
+    radial-gradient(circle at 75% 25%,#2b2622 9%,transparent 11%),
+    radial-gradient(circle at 50% 50%,#c8452d 9%,transparent 11%),
+    radial-gradient(circle at 25% 75%,#2b2622 9%,transparent 11%),
+    radial-gradient(circle at 75% 75%,#2b2622 9%,transparent 11%), var(--c); }
+  @keyframes drop { from { opacity:0; transform:translateY(-90px) rotate(100deg); } }
+  @media (prefers-reduced-motion:reduce) { .logo span { animation:none; } }
+
+  #count { color:var(--muted); margin:0 0 14px; }
+  .bar, .row { display:flex; flex-wrap:wrap; gap:10px; }
+  .bar { margin-bottom:20px; }
   .bar input { flex:1 1 220px; }
   .bar select { width:auto; }
-  input, select, textarea { width:100%; padding:10px; font:inherit; color:inherit; background:#fff; border:1px solid var(--line); border-radius:8px; }
-  button { padding:10px 16px; font:inherit; color:inherit; background:#fff; border:1px solid var(--line); border-radius:8px; cursor:pointer; }
-  button.main { background:var(--accent); border-color:var(--accent); color:#fff; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:16px; }
-  .card { display:flex; flex-direction:column; background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
-  .card img { width:100%; height:170px; object-fit:cover; }
-  .body { display:flex; flex-direction:column; flex:1; gap:10px; padding:16px; }
-  .card h2 { margin:0; font-size:1.2rem; }
-  .card p { margin:0; }
+  input, select, textarea { width:100%; padding:10px; font:inherit; color:var(--text); background:var(--card); border:1px solid var(--line); border-radius:8px; }
+  button { padding:10px 16px; font:inherit; color:var(--text); background:var(--card); border:1px solid var(--line); border-radius:8px; cursor:pointer; }
+  button.main { background:#a8461f; border-color:#a8461f; color:#fff; }
+  a { color:var(--accent); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:16px; }
+  .card { display:flex; flex-direction:column; overflow:hidden; color:inherit; text-decoration:none; background:var(--card); border:1px solid var(--line); border-radius:14px; }
+  .cover { width:100%; height:220px; object-fit:contain; background:#fff; }
+  .nocover { display:grid; place-items:center; height:220px; padding:16px; text-align:center; color:#fff; background:linear-gradient(135deg,#22788a,#8a3d5c); font:1.1rem/1.4 'Rubik Mono One',Impact,sans-serif; overflow-wrap:anywhere; }
+  .body { display:grid; gap:10px; padding:16px; }
+  .body h2, .body p { margin:0; }
+  .body h2 { font-size:1.2rem; }
+  .more { color:var(--accent); }
   .tags { display:flex; flex-wrap:wrap; gap:6px; }
-  .tags span { padding:3px 9px; font-size:.85rem; background:var(--bg); border-radius:20px; }
-  .row { display:flex; flex-wrap:wrap; gap:8px; margin-top:auto; }
-  .row button { padding:6px 12px; font-size:.9rem; }
+  .tags span { padding:3px 9px; font-size:.85rem; background:var(--bg); border:1px solid var(--line); border-radius:20px; }
   .pre { white-space:pre-wrap; overflow-wrap:anywhere; }
-  dialog { width:min(620px,94vw); padding:22px; color:var(--text); border:0; border-radius:14px; }
-  dialog::backdrop { background:rgba(0,0,0,.5); }
+
+  body.detail .bar, body.detail #count, body.detail #grid { display:none; }
+  body.readonly .edit { display:none; }
+  #detail h2 { margin:18px 0 12px; font-size:1.7rem; line-height:1.2; }
+  #detail section { margin-top:16px; padding:16px; background:var(--card); border:1px solid var(--line); border-radius:14px; }
+  #detail h3 { margin:0 0 8px; }
+  #detail section p, #detail ul { margin:0; }
+  #detail ul { padding-left:20px; }
+  .gallery { display:flex; gap:12px; margin-top:16px; overflow-x:auto; scroll-snap-type:x mandatory; }
+  .gallery a { flex:0 0 min(86%,460px); scroll-snap-align:start; }
+  .gallery img { display:block; width:100%; height:320px; object-fit:contain; background:#fff; border-radius:14px; }
+  .edit { margin-top:16px; }
+
+  dialog { width:min(620px,94vw); padding:20px; color:var(--text); background:var(--bg); border:0; border-radius:14px; }
+  dialog::backdrop { background:#0009; }
   form { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
   .full { grid-column:1/-1; }
   label { font-size:.9rem; color:var(--muted); }
-  a { color:var(--accent); }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>🎲 Мои настольные игры</h1>
+  <div class="top">
+    <select id="theme" aria-label="Тема">
+      <option value="system">Тема: системная</option>
+      <option value="light">Тема: светлая</option>
+      <option value="dark">Тема: тёмная</option>
+    </select>
+  </div>
+  <h1 class="logo" role="img" aria-label="Настолки">
+    <span>Н</span><span>А</span><span>С</span><span>Т</span><span class="die"></span><span>Л</span><span>К</span><span>И</span>
+  </h1>
   <p id="count"></p>
-
   <div class="bar">
-    <input id="search" type="search" placeholder="Поиск по названию, жанру, описанию" aria-label="Поиск">
+    <input id="search" type="search" placeholder="Поиск игры" aria-label="Поиск">
     <select id="fPlayers" aria-label="Число игроков">
       <option value="">Игроков: любое</option>
       <option>1</option><option>2</option><option>3</option><option>4</option>
@@ -59,16 +116,9 @@
     <button id="import">Загрузить копию</button>
     <input id="file" type="file" accept=".json,application/json" hidden>
   </div>
-
   <div class="grid" id="grid"></div>
+  <main id="detail" hidden></main>
 </div>
-
-<dialog id="rulesDlg">
-  <h2 id="rTitle"></h2>
-  <p id="rText" class="pre"></p>
-  <p id="rLink"></p>
-  <button id="rClose">Закрыть</button>
-</dialog>
 
 <dialog id="editDlg">
   <h2 id="eTitle"></h2>
@@ -76,16 +126,19 @@
     <label class="full">Название *<input name="title" required></label>
     <label>Игроков от *<input name="min" type="number" min="1" required></label>
     <label>Игроков до *<input name="max" type="number" min="1" required></label>
-    <label>Время партии, мин *<input name="time" type="number" min="1" required></label>
+    <label>Время, мин *<input name="time" type="number" min="1" required></label>
     <label>Возраст от<input name="age" type="number" min="0"></label>
     <label>Сложность
       <select name="level"><option>Лёгкая</option><option>Средняя</option><option>Сложная</option></select>
     </label>
     <label>Жанр<input name="genre"></label>
-    <label class="full">Описание<textarea name="desc" rows="3"></textarea></label>
+    <label class="full">Издатель<input name="publisher"></label>
+    <label class="full">Краткое описание<textarea name="desc" rows="3"></textarea></label>
+    <label class="full">Подробнее об игре<textarea name="more" rows="5"></textarea></label>
+    <label class="full">Состав, каждый предмет с новой строки<textarea name="contents" rows="5"></textarea></label>
     <label class="full">Правила<textarea name="rules" rows="6"></textarea></label>
-    <label class="full">Ссылка на полные правила<input name="link" type="url" placeholder="https://"></label>
-    <label class="full">Ссылка на картинку<input name="image" type="url" placeholder="https://"></label>
+    <label class="full">Ссылка на полные правила<input name="link" type="url"></label>
+    <label class="full">Ссылки на фото, каждая с новой строки. Первая станет обложкой<textarea name="photos" rows="4"></textarea></label>
     <div class="row full">
       <button class="main">Сохранить</button>
       <button type="button" id="cancel">Отмена</button>
@@ -97,24 +150,15 @@
 const KEY = 'my-board-games';
 const $ = id => document.getElementById(id);
 const form = $('form');
-
-// Пример карточки: его можно изменить или удалить на странице
-const examples = [{
-  id: 'example-1', title: 'Каркассон (пример)', min: 2, max: 5, time: 35, age: 7,
-  level: 'Лёгкая', genre: 'Стратегия',
-  desc: 'Игроки по очереди выкладывают квадраты местности и строят общую карту с городами, дорогами и полями.',
-  rules: '1. Возьмите квадрат и приложите его к карте так, чтобы края совпали.\n2. При желании поставьте на него своего подданного.\n3. Подсчитайте очки за завершённые объекты.\n4. Когда квадраты закончатся, проведите финальный подсчёт.',
-  link: '', image: ''
-}];
-
 let games = load();
 let editId = null;
+let listY = 0;
 
 function load() {
   try {
     const data = JSON.parse(localStorage.getItem(KEY));
-    return Array.isArray(data) ? data : examples;
-  } catch { return examples; }
+    return Array.isArray(data) ? data : [];
+  } catch { return []; }
 }
 
 function save() {
@@ -125,6 +169,8 @@ function save() {
 
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2);
 const isUrl = s => /^https?:\/\//i.test(s || '');
+const lines = s => String(s || '').split('\n').map(x => x.trim()).filter(Boolean);
+const photosOf = g => [...new Set([g.image, ...(Array.isArray(g.photos) ? g.photos : [])])].filter(isUrl);
 
 function el(tag, text, cls) {
   const node = document.createElement(tag);
@@ -139,11 +185,53 @@ function button(text, action) {
   return b;
 }
 
+function photo(src, alt, onFail) {
+  const img = el('img');
+  img.referrerPolicy = 'no-referrer';
+  img.alt = alt;
+  img.onerror = onFail;
+  img.src = src;
+  return img;
+}
+
+function cover(g) {
+  const queue = photosOf(g);
+  const blank = () => el('div', g.title, 'nocover');
+  if (!queue.length) return blank();
+  const img = photo(queue.shift(), g.title, () => {
+    if (queue.length) img.src = queue.shift();
+    else img.replaceWith(blank());
+  });
+  img.className = 'cover';
+  return img;
+}
+
+function tags(g) {
+  const box = el('div', '', 'tags');
+  const players = g.min === g.max ? g.min : `${g.min}–${g.max}`;
+  [`👥 ${players}`, `⏱ ${g.time} мин`, g.age && `${g.age}+`, g.level, g.genre]
+    .filter(Boolean).forEach(t => box.append(el('span', t)));
+  return box;
+}
+
+function card(g) {
+  const a = el('a', '', 'card');
+  a.href = '#g/' + encodeURIComponent(g.id);
+  a.onclick = () => { listY = scrollY; };
+  const body = el('div', '', 'body');
+  body.append(el('h2', g.title), tags(g), el('p', g.desc, 'pre'), el('span', 'Подробнее →', 'more'));
+  a.append(cover(g), body);
+  return a;
+}
+
+function currentGame() {
+  return games.find(g => '#g/' + encodeURIComponent(g.id) === location.hash);
+}
+
 function render() {
   const q = $('search').value.trim().toLowerCase();
   const players = Number($('fPlayers').value);
   const time = Number($('fTime').value);
-
   const list = games.filter(g =>
     [g.title, g.genre, g.desc].join(' ').toLowerCase().includes(q) &&
     (!players || (g.min <= players && g.max >= players)) &&
@@ -152,54 +240,65 @@ function render() {
 
   $('count').textContent = `Показано: ${list.length} из ${games.length}`;
   $('grid').replaceChildren(...list.map(card));
-  if (!list.length) $('grid').append(el('p', 'Ничего не найдено.'));
+  if (!list.length) $('grid').append(el('p', 'Игр пока не видно.'));
+
+  const g = currentGame();
+  document.body.classList.toggle('detail', !!g);
+  $('detail').hidden = !g;
+  $('detail').replaceChildren();
+  if (g) showDetail(g);
+  document.title = g ? `${g.title} — Настолки` : 'Настолки';
 }
 
-function card(g) {
-  const box = el('article', '', 'card');
-  if (isUrl(g.image)) {
-    const img = el('img');
-    img.src = g.image;
-    img.alt = g.title;
-    img.onerror = () => img.remove();
-    box.append(img);
+function section(title, ...nodes) {
+  const box = el('section');
+  box.append(el('h3', title), ...nodes);
+  $('detail').append(box);
+}
+
+function showDetail(g) {
+  const page = $('detail');
+  page.append(button('← Все игры', () => { location.hash = ''; }), el('h2', g.title), tags(g));
+
+  const urls = photosOf(g);
+  if (urls.length) {
+    const gallery = el('div', '', 'gallery');
+    urls.forEach((src, i) => {
+      const a = el('a');
+      a.href = src;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.append(photo(src, `${g.title}, фото ${i + 1}`, () => a.remove()));
+      gallery.append(a);
+    });
+    page.append(gallery);
   }
 
-  const body = el('div', '', 'body');
-  const tags = el('div', '', 'tags');
-  const playersText = g.min === g.max ? g.min : `${g.min}–${g.max}`;
-  [`👥 ${playersText}`, `⏱ ${g.time} мин`, g.age && `${g.age}+`, g.level, g.genre]
-    .filter(Boolean).forEach(t => tags.append(el('span', t)));
-
-  const row = el('div', '', 'row');
-  row.append(
-    button('Правила', () => showRules(g)),
-    button('Изменить', () => openForm(g)),
-    button('Удалить', () => {
-      if (confirm(`Удалить «${g.title}»?`)) {
-        games = games.filter(x => x.id !== g.id);
-        save();
-      }
-    })
-  );
-
-  body.append(el('h2', g.title), tags, el('p', g.desc, 'pre'), row);
-  box.append(body);
-  return box;
-}
-
-function showRules(g) {
-  $('rTitle').textContent = g.title;
-  $('rText').textContent = g.rules || 'Правила пока не добавлены.';
-  $('rLink').replaceChildren();
+  if (g.more || g.desc) section('Об игре', el('p', g.more || g.desc, 'pre'));
+  if (g.publisher) section('Издатель', el('p', g.publisher));
+  if (lines(g.contents).length) {
+    const ul = el('ul');
+    lines(g.contents).forEach(x => ul.append(el('li', x)));
+    section('Состав', ul);
+  }
+  const rules = [el('p', g.rules || 'Правила пока не добавлены.', 'pre')];
   if (isUrl(g.link)) {
     const a = el('a', 'Открыть полные правила');
     a.href = g.link;
     a.target = '_blank';
-    a.rel = 'noopener';
-    $('rLink').append(a);
+    a.rel = 'noopener noreferrer';
+    rules.push(a);
   }
-  $('rulesDlg').showModal();
+  section('Правила', ...rules);
+
+  const row = el('div', '', 'row edit');
+  row.append(button('Изменить', () => openForm(g)), button('Удалить', () => {
+    if (!confirm(`Удалить «${g.title}»?`)) return;
+    games = games.filter(x => x.id !== g.id);
+    location.hash = '';
+    save();
+  }));
+  page.append(row);
 }
 
 function openForm(g) {
@@ -208,7 +307,7 @@ function openForm(g) {
   $('eTitle').textContent = g ? 'Изменить игру' : 'Новая игра';
   if (g) {
     for (const field of form.elements) {
-      if (field.name) field.value = g[field.name] ?? '';
+      if (field.name) field.value = field.name === 'photos' ? photosOf(g).join('\n') : g[field.name] ?? '';
     }
   }
   $('editDlg').showModal();
@@ -221,16 +320,27 @@ form.onsubmit = e => {
   if (!g.title) return alert('Введите название.');
   ['min', 'max', 'time', 'age'].forEach(k => g[k] = Number(g[k]));
   if (g.min > g.max) return alert('Минимум игроков больше максимума.');
+  g.photos = lines(g.photos).filter(isUrl);
+  g.image = '';
   g.id = editId || newId();
-  games = editId ? games.map(x => x.id === editId ? g : x) : [...games, g];
+  games = editId ? games.map(x => x.id === editId ? { ...x, ...g } : x) : [...games, g];
   $('editDlg').close();
   save();
 };
 
+$('theme').value = themeChoice;
+$('theme').onchange = e => {
+  themeChoice = e.target.value;
+  try { localStorage.setItem(THEME_KEY, themeChoice); } catch {}
+  applyTheme();
+};
 $('add').onclick = () => openForm();
 $('cancel').onclick = () => $('editDlg').close();
-$('rClose').onclick = () => $('rulesDlg').close();
 ['search', 'fPlayers', 'fTime'].forEach(id => $(id).oninput = render);
+window.addEventListener('hashchange', () => {
+  render();
+  scrollTo(0, currentGame() ? 0 : listY);
+});
 
 $('export').onclick = () => {
   const url = URL.createObjectURL(new Blob([JSON.stringify(games, null, 2)], { type: 'application/json' }));
@@ -240,7 +350,6 @@ $('export').onclick = () => {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
-
 $('import').onclick = () => $('file').click();
 $('file').onchange = async e => {
   const file = e.target.files[0];
