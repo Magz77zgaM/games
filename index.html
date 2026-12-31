@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Мои настольные игры</title>
+<style>
+  :root { --bg:#f6f2ea; --card:#fff; --text:#2b2622; --muted:#766c62; --accent:#a8461f; --line:#e2d9cb; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.5 system-ui,sans-serif; }
+  .wrap { max-width:1100px; margin:0 auto; padding:24px 16px 60px; }
+  h1 { margin:0; }
+  #count { color:var(--muted); margin:4px 0 20px; }
+  .bar { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:20px; }
+  .bar input { flex:1 1 220px; }
+  .bar select { width:auto; }
+  input, select, textarea { width:100%; padding:10px; font:inherit; color:inherit; background:#fff; border:1px solid var(--line); border-radius:8px; }
+  button { padding:10px 16px; font:inherit; color:inherit; background:#fff; border:1px solid var(--line); border-radius:8px; cursor:pointer; }
+  button.main { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:16px; }
+  .card { display:flex; flex-direction:column; background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+  .card img { width:100%; height:170px; object-fit:cover; }
+  .body { display:flex; flex-direction:column; flex:1; gap:10px; padding:16px; }
+  .card h2 { margin:0; font-size:1.2rem; }
+  .card p { margin:0; }
+  .tags { display:flex; flex-wrap:wrap; gap:6px; }
+  .tags span { padding:3px 9px; font-size:.85rem; background:var(--bg); border-radius:20px; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; margin-top:auto; }
+  .row button { padding:6px 12px; font-size:.9rem; }
+  .pre { white-space:pre-wrap; overflow-wrap:anywhere; }
+  dialog { width:min(620px,94vw); padding:22px; color:var(--text); border:0; border-radius:14px; }
+  dialog::backdrop { background:rgba(0,0,0,.5); }
+  form { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .full { grid-column:1/-1; }
+  label { font-size:.9rem; color:var(--muted); }
+  a { color:var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🎲 Мои настольные игры</h1>
+  <p id="count"></p>
+
+  <div class="bar">
+    <input id="search" type="search" placeholder="Поиск по названию, жанру, описанию" aria-label="Поиск">
+    <select id="fPlayers" aria-label="Число игроков">
+      <option value="">Игроков: любое</option>
+      <option>1</option><option>2</option><option>3</option><option>4</option>
+      <option>5</option><option>6</option><option>7</option><option>8</option>
+    </select>
+    <select id="fTime" aria-label="Время партии">
+      <option value="">Время: любое</option>
+      <option value="30">до 30 мин</option>
+      <option value="60">до 60 мин</option>
+      <option value="120">до 120 мин</option>
+    </select>
+    <button class="main" id="add">+ Добавить игру</button>
+    <button id="export">Скачать копию</button>
+    <button id="import">Загрузить копию</button>
+    <input id="file" type="file" accept=".json,application/json" hidden>
+  </div>
+
+  <div class="grid" id="grid"></div>
+</div>
+
+<dialog id="rulesDlg">
+  <h2 id="rTitle"></h2>
+  <p id="rText" class="pre"></p>
+  <p id="rLink"></p>
+  <button id="rClose">Закрыть</button>
+</dialog>
+
+<dialog id="editDlg">
+  <h2 id="eTitle"></h2>
+  <form id="form">
+    <label class="full">Название *<input name="title" required></label>
+    <label>Игроков от *<input name="min" type="number" min="1" required></label>
+    <label>Игроков до *<input name="max" type="number" min="1" required></label>
+    <label>Время партии, мин *<input name="time" type="number" min="1" required></label>
+    <label>Возраст от<input name="age" type="number" min="0"></label>
+    <label>Сложность
+      <select name="level"><option>Лёгкая</option><option>Средняя</option><option>Сложная</option></select>
+    </label>
+    <label>Жанр<input name="genre"></label>
+    <label class="full">Описание<textarea name="desc" rows="3"></textarea></label>
+    <label class="full">Правила<textarea name="rules" rows="6"></textarea></label>
+    <label class="full">Ссылка на полные правила<input name="link" type="url" placeholder="https://"></label>
+    <label class="full">Ссылка на картинку<input name="image" type="url" placeholder="https://"></label>
+    <div class="row full">
+      <button class="main">Сохранить</button>
+      <button type="button" id="cancel">Отмена</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+const KEY = 'my-board-games';
+const $ = id => document.getElementById(id);
+const form = $('form');
+
+// Пример карточки: его можно изменить или удалить на странице
+const examples = [{
+  id: 'example-1', title: 'Каркассон (пример)', min: 2, max: 5, time: 35, age: 7,
+  level: 'Лёгкая', genre: 'Стратегия',
+  desc: 'Игроки по очереди выкладывают квадраты местности и строят общую карту с городами, дорогами и полями.',
+  rules: '1. Возьмите квадрат и приложите его к карте так, чтобы края совпали.\n2. При желании поставьте на него своего подданного.\n3. Подсчитайте очки за завершённые объекты.\n4. Когда квадраты закончатся, проведите финальный подсчёт.',
+  link: '', image: ''
+}];
+
+let games = load();
+let editId = null;
+
+function load() {
+  try {
+    const data = JSON.parse(localStorage.getItem(KEY));
+    return Array.isArray(data) ? data : examples;
+  } catch { return examples; }
+}
+
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(games)); }
+  catch { alert('Браузер не смог сохранить данные. Скачайте копию.'); }
+  render();
+}
+
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2);
+const isUrl = s => /^https?:\/\//i.test(s || '');
+
+function el(tag, text, cls) {
+  const node = document.createElement(tag);
+  if (text) node.textContent = text;
+  if (cls) node.className = cls;
+  return node;
+}
+
+function button(text, action) {
+  const b = el('button', text);
+  b.onclick = action;
+  return b;
+}
+
+function render() {
+  const q = $('search').value.trim().toLowerCase();
+  const players = Number($('fPlayers').value);
+  const time = Number($('fTime').value);
+
+  const list = games.filter(g =>
+    [g.title, g.genre, g.desc].join(' ').toLowerCase().includes(q) &&
+    (!players || (g.min <= players && g.max >= players)) &&
+    (!time || g.time <= time)
+  ).sort((a, b) => a.title.localeCompare(b.title, 'ru'));
+
+  $('count').textContent = `Показано: ${list.length} из ${games.length}`;
+  $('grid').replaceChildren(...list.map(card));
+  if (!list.length) $('grid').append(el('p', 'Ничего не найдено.'));
+}
+
+function card(g) {
+  const box = el('article', '', 'card');
+  if (isUrl(g.image)) {
+    const img = el('img');
+    img.src = g.image;
+    img.alt = g.title;
+    img.onerror = () => img.remove();
+    box.append(img);
+  }
+
+  const body = el('div', '', 'body');
+  const tags = el('div', '', 'tags');
+  const playersText = g.min === g.max ? g.min : `${g.min}–${g.max}`;
+  [`👥 ${playersText}`, `⏱ ${g.time} мин`, g.age && `${g.age}+`, g.level, g.genre]
+    .filter(Boolean).forEach(t => tags.append(el('span', t)));
+
+  const row = el('div', '', 'row');
+  row.append(
+    button('Правила', () => showRules(g)),
+    button('Изменить', () => openForm(g)),
+    button('Удалить', () => {
+      if (confirm(`Удалить «${g.title}»?`)) {
+        games = games.filter(x => x.id !== g.id);
+        save();
+      }
+    })
+  );
+
+  body.append(el('h2', g.title), tags, el('p', g.desc, 'pre'), row);
+  box.append(body);
+  return box;
+}
+
+function showRules(g) {
+  $('rTitle').textContent = g.title;
+  $('rText').textContent = g.rules || 'Правила пока не добавлены.';
+  $('rLink').replaceChildren();
+  if (isUrl(g.link)) {
+    const a = el('a', 'Открыть полные правила');
+    a.href = g.link;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    $('rLink').append(a);
+  }
+  $('rulesDlg').showModal();
+}
+
+function openForm(g) {
+  editId = g ? g.id : null;
+  form.reset();
+  $('eTitle').textContent = g ? 'Изменить игру' : 'Новая игра';
+  if (g) {
+    for (const field of form.elements) {
+      if (field.name) field.value = g[field.name] ?? '';
+    }
+  }
+  $('editDlg').showModal();
+}
+
+form.onsubmit = e => {
+  e.preventDefault();
+  const g = Object.fromEntries(new FormData(form));
+  g.title = g.title.trim();
+  if (!g.title) return alert('Введите название.');
+  ['min', 'max', 'time', 'age'].forEach(k => g[k] = Number(g[k]));
+  if (g.min > g.max) return alert('Минимум игроков больше максимума.');
+  g.id = editId || newId();
+  games = editId ? games.map(x => x.id === editId ? g : x) : [...games, g];
+  $('editDlg').close();
+  save();
+};
+
+$('add').onclick = () => openForm();
+$('cancel').onclick = () => $('editDlg').close();
+$('rClose').onclick = () => $('rulesDlg').close();
+['search', 'fPlayers', 'fTime'].forEach(id => $(id).oninput = render);
+
+$('export').onclick = () => {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(games, null, 2)], { type: 'application/json' }));
+  const a = el('a');
+  a.href = url;
+  a.download = 'board-games.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+
+$('import').onclick = () => $('file').click();
+$('file').onchange = async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    const valid = Array.isArray(data) && data.every(g =>
+      g && typeof g.title === 'string' && [g.min, g.max, g.time].every(Number.isFinite));
+    if (!valid) throw new Error();
+    if (confirm('Заменить текущий список игр загруженным?')) {
+      games = data.map(g => ({ ...g, id: g.id || newId() }));
+      save();
+    }
+  } catch { alert('Не удалось прочитать файл копии.'); }
+  e.target.value = '';
+};
+
+render();
+</script>
+<script src="sync.js"></script>
+</body>
+</html>
