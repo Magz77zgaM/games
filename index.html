@@ -3,73 +3,50 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light only">
 <title>Настолки</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik+Mono+One&display=swap">
-<script>
-  const THEME_KEY = 'games-theme';
-  const darkQuery = matchMedia('(prefers-color-scheme: dark)');
-  let themeChoice = 'system';
-  try { themeChoice = localStorage.getItem(THEME_KEY) || 'system'; } catch {}
-  function applyTheme() {
-    const dark = themeChoice === 'dark' || (themeChoice === 'system' && darkQuery.matches);
-    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  }
-  applyTheme();
-  darkQuery.addEventListener('change', applyTheme);
-</script>
 <style>
-  :root { color-scheme:light; --bg:#f6f2ea; --card:#fff; --text:#2b2622; --muted:#6f655b; --accent:#a8461f; --line:#e2d9cb; }
-  :root[data-theme="dark"] { color-scheme:dark; --bg:#171a1f; --card:#22272e; --text:#f0ece5; --muted:#aaa49b; --accent:#f09468; --line:#39404a; }
+  :root { color-scheme:light only; --bg:#ecd3b5; --soft:#faf3e8; --card:#fff; --text:#2b2622; --muted:#5e5144; --accent:#a33a20; --line:#dcc7ab; }
   * { box-sizing:border-box; }
   [hidden] { display:none !important; }
-  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.5 system-ui,sans-serif; }
-  .wrap { max-width:1100px; margin:0 auto; padding:20px 16px 60px; }
-  .top { display:flex; justify-content:flex-end; }
-  .top select { width:auto; }
+  body { position:relative; min-height:100vh; margin:0; color:var(--text); font:16px/1.5 system-ui,sans-serif; background-color:var(--bg);
+    background-image:repeating-linear-gradient(1deg,#a8703a12 0 2px,transparent 2px 13px),repeating-linear-gradient(-.6deg,#fff3 0 3px,transparent 3px 37px); }
+  .wrap { position:relative; z-index:1; max-width:1100px; margin:0 auto; padding:0 26px 90px; }
 
-  .logo { display:flex; justify-content:center; gap:4px; margin:26px 0 30px; perspective:600px; }
-  .logo span { display:grid; place-items:center; width:clamp(30px,9.5vw,68px); aspect-ratio:1; border-radius:20%;
-    background:var(--c); color:#fff; font:clamp(18px,5.6vw,40px)/1 'Rubik Mono One',Impact,sans-serif;
-    box-shadow:0 7px 0 var(--d), 0 14px 16px #0005; transform:rotateX(24deg) rotate(var(--r)) translateY(var(--y));
-    animation:drop .6s backwards cubic-bezier(.3,1.5,.6,1); }
-  .logo span:nth-child(4n+1) { --c:#c8452d; --d:#842a1a; --r:-7deg; --y:0px; }
-  .logo span:nth-child(4n+2) { --c:#22788a; --d:#124955; --r:5deg; --y:-7px; animation-delay:.08s; }
-  .logo span:nth-child(4n+3) { --c:#a86a00; --d:#6b4300; --r:-3deg; --y:5px; animation-delay:.16s; }
-  .logo span:nth-child(4n) { --c:#4f7a35; --d:#304d1e; --r:8deg; --y:-3px; animation-delay:.24s; }
-  .logo .die { --c:#fff8e8; --d:#b9aa8b; background:
-    radial-gradient(circle at 25% 25%,#2b2622 9%,transparent 11%),
-    radial-gradient(circle at 75% 25%,#2b2622 9%,transparent 11%),
-    radial-gradient(circle at 50% 50%,#c8452d 9%,transparent 11%),
-    radial-gradient(circle at 25% 75%,#2b2622 9%,transparent 11%),
-    radial-gradient(circle at 75% 75%,#2b2622 9%,transparent 11%), var(--c); }
-  @keyframes drop { from { opacity:0; transform:translateY(-90px) rotate(100deg); } }
-  @media (prefers-reduced-motion:reduce) { .logo span { animation:none; } }
+  /* Заметность фона: меньше opacity — бледнее */
+  #backdrop { position:absolute; inset:0; z-index:0; overflow:hidden; pointer-events:none; opacity:.38; }
+  #backdrop svg { position:absolute; stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; }
+  #backdrop text { stroke:none; text-anchor:middle; font-family:Georgia,serif; font-weight:700; }
+
+  .logo { margin:0 -26px 14px; text-align:center; font-size:clamp(2.2rem,11vw,5rem); line-height:1.3; font-weight:900; color:var(--accent); }
+  .logo img { display:block; width:100%; height:auto;
+    -webkit-mask-image:linear-gradient(#000 78%,transparent); mask-image:linear-gradient(#000 78%,transparent); }
 
   #count { color:var(--muted); margin:0 0 14px; }
   .bar, .row { display:flex; flex-wrap:wrap; gap:10px; }
-  .bar { margin-bottom:20px; }
+  .bar { margin-bottom:44px; }
   .bar input { flex:1 1 220px; }
   .bar select { width:auto; }
   input, select, textarea { width:100%; padding:10px; font:inherit; color:var(--text); background:var(--card); border:1px solid var(--line); border-radius:8px; }
   button { padding:10px 16px; font:inherit; color:var(--text); background:var(--card); border:1px solid var(--line); border-radius:8px; cursor:pointer; }
-  button.main { background:#a8461f; border-color:#a8461f; color:#fff; }
+  button.main { background:var(--accent); border-color:var(--accent); color:#fff; }
   a { color:var(--accent); }
-  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:16px; }
-  .card { display:flex; flex-direction:column; overflow:hidden; color:inherit; text-decoration:none; background:var(--card); border:1px solid var(--line); border-radius:14px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:60px 36px; }
+  .card { display:flex; flex-direction:column; overflow:hidden; color:inherit; text-decoration:none; background:var(--card); border-radius:14px; box-shadow:0 8px 24px #4b2f1840; }
   .cover { width:100%; height:220px; object-fit:contain; background:#fff; }
-  .nocover { display:grid; place-items:center; height:220px; padding:16px; text-align:center; color:#fff; background:linear-gradient(135deg,#22788a,#8a3d5c); font:1.1rem/1.4 'Rubik Mono One',Impact,sans-serif; overflow-wrap:anywhere; }
+  .nocover { display:grid; place-items:center; height:220px; padding:16px; text-align:center; color:#fff; background:linear-gradient(135deg,#1f66a8,#6b3a94); font-size:1.4rem; font-weight:800; overflow-wrap:anywhere; }
   .body { display:grid; gap:10px; padding:16px; }
   .body h2, .body p { margin:0; }
   .body h2 { font-size:1.2rem; }
   .more { color:var(--accent); }
   .tags { display:flex; flex-wrap:wrap; gap:6px; }
-  .tags span { padding:3px 9px; font-size:.85rem; background:var(--bg); border:1px solid var(--line); border-radius:20px; }
+  .tags span { padding:3px 9px; font-size:.85rem; background:var(--soft); border:1px solid var(--line); border-radius:20px; }
   .pre { white-space:pre-wrap; overflow-wrap:anywhere; }
 
   body.detail .bar, body.detail #count, body.detail #grid { display:none; }
   body.readonly .edit { display:none; }
   #detail h2 { margin:18px 0 12px; font-size:1.7rem; line-height:1.2; }
-  #detail section { margin-top:16px; padding:16px; background:var(--card); border:1px solid var(--line); border-radius:14px; }
+  #detail section { margin-top:28px; padding:16px; background:var(--card); border-radius:14px; box-shadow:0 6px 18px #4b2f1830; }
   #detail h3 { margin:0 0 8px; }
   #detail section p, #detail ul { margin:0; }
   #detail ul { padding-left:20px; }
@@ -78,7 +55,7 @@
   .gallery img { display:block; width:100%; height:320px; object-fit:contain; background:#fff; border-radius:14px; }
   .edit { margin-top:16px; }
 
-  dialog { width:min(620px,94vw); padding:20px; color:var(--text); background:var(--bg); border:0; border-radius:14px; }
+  dialog { width:min(620px,94vw); padding:20px; color:var(--text); background:var(--soft); border:0; border-radius:14px; }
   dialog::backdrop { background:#0009; }
   form { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
   .full { grid-column:1/-1; }
@@ -86,17 +63,9 @@
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="top">
-    <select id="theme" aria-label="Тема">
-      <option value="system">Тема: системная</option>
-      <option value="light">Тема: светлая</option>
-      <option value="dark">Тема: тёмная</option>
-    </select>
-  </div>
-  <h1 class="logo" role="img" aria-label="Настолки">
-    <span>Н</span><span>А</span><span>С</span><span>Т</span><span class="die"></span><span>Л</span><span>К</span><span>И</span>
-  </h1>
+<div id="backdrop" aria-hidden="true"></div>
+<div class="wrap" id="wrap">
+  <h1 class="logo" id="logo">НАСТОЛКИ</h1>
   <p id="count"></p>
   <div class="bar">
     <input id="search" type="search" placeholder="Поиск игры" aria-label="Поиск">
@@ -147,6 +116,149 @@
 </dialog>
 
 <script>
+// ===== Фон: предметы прокручиваются со страницей и не повторяются =====
+(() => {
+  // Новые рисунки можно дописывать в конец этого списка
+  const drawn = [
+    '<path d="M32 6a9 9 0 0 1 8 13c10 3 18 7 18 12 0 4-8 4-13 3l9 22H38l-6-11-6 11H10l9-22c-5 1-13 1-13-3 0-5 8-9 18-12a9 9 0 0 1 8-13z"/>',
+    '<path d="M32 4l24 14v28L32 60 8 46V18zM32 17l14 25H18zM32 4v13M8 18l10 24M56 18L46 42M8 46l10-4M56 46l-10-4M32 60L18 42M32 60l14-18"/>',
+    '<path d="M32 3l6 9v28H26V12zM16 40h32v6H16zM29 46h6v10h-6zM32 12v24"/>',
+    '<path d="M6 14l17-6 18 6 17-6v42l-17 6-18-6-17 6zM23 8v42M41 14v42M12 40l6-6M28 30l7 3M46 22l7 7M53 22l-7 7"/>',
+    '<circle cx="32" cy="16" r="9"/><path d="M24 28h16l-3 4 5 18H22l5-18zM16 50h32v8H16z"/>',
+    '<path d="M8 22h26v24H8zM34 30h20v16H34zM44 30V18h6v12M4 16h34v6H4z"/><circle cx="17" cy="49" r="7"/><circle cx="36" cy="51" r="5"/><circle cx="49" cy="51" r="5"/>',
+    '<rect x="10" y="10" width="44" height="44" rx="9"/><path d="M22 22h.1M42 22h.1M32 32h.1M22 42h.1M42 42h.1" stroke-width="7"/>',
+    '<path d="M16 6h32M16 58h32M20 6c0 15 9 18 9 26s-9 11-9 26h24c0-15-9-18-9-26s9-11 9-26zM25 52l7-8 7 8"/>',
+    '<path d="M6 40h52l-9 14H15zM32 40V6M32 8l18 26H32M28 14L14 34h14z"/>',
+    '<path d="M32 5l23 8v17c0 15-10 24-23 29C19 54 9 45 9 30V13zM32 5v54M9 29h46"/>',
+    '<path d="M8 18h16c-4-14 16-14 12 0h16v14c14-4 14 16 0 12v14H8V44c12 4 12-16 0-12z"/>',
+    '<path d="M32 4l14 40H18zM6 46c10-6 42-6 52 0-8 12-44 12-52 0z"/>',
+    '<path d="M14 6h9v7h5V6h8v7h5V6h9v16H14zM19 22h26l3 28H16zM10 50h44v8H10zM28 38h8v12h-8z"/>',
+    '<path d="M18 10h28l12 16-26 32L6 26zM6 26h52M18 10l8 16 6 32 6-32 8-16"/>',
+    '<path d="M8 18l13 14L32 10l11 22 13-14-5 32H13zM13 50h38v7H13z"/>',
+    '<path d="M25 5h14v6h-2v14c25 13 17 34-5 34S2 38 27 25V11h-2zM16 40h32"/><circle cx="27" cy="48" r="2"/><circle cx="37" cy="46" r="3"/>',
+    '<path d="M14 40c-12-4-6-18 4-16 2-12 18-12 22-4 10-4 18 8 10 16-2 8-30 10-36 4zM22 43v13M40 42v14"/><circle cx="53" cy="27" r="7"/>',
+    '<circle cx="19" cy="19" r="13"/><circle cx="19" cy="19" r="5"/><path d="M28 28l28 28M46 46l7-7M53 53l6-6"/>',
+    '<circle cx="32" cy="32" r="26"/><circle cx="32" cy="32" r="16"/><path d="M32 6v10M32 48v10M6 32h10M48 32h10M14 14l7 7M43 43l7 7M50 14l-7 7M21 43l-7 7"/>',
+    '<path d="M18 56h30v-6H18zM22 50c0-14 12-14 10-22l-14 6-6-8 14-16 2-6 6 5c16 2 18 22 12 41z"/>',
+    '<path d="M8 28c0-20 48-20 48 0v26H8zM8 28h48M18 15v39M46 15v39M28 26h8v11h-8z"/>',
+    '<circle cx="32" cy="12" r="6"/><path d="M32 18v38M20 28h24" fill="none"/><path d="M8 38c2 26 46 26 48 0M8 38l-3 7M56 38l3 7" fill="none"/>',
+    '<path d="M8 30L32 8l24 22v28H8zM26 58V40h12v18M43 18V8h7v16"/>',
+    '<path d="M32 14C24 6 12 8 6 10v42c8-3 18-3 26 4 8-7 18-7 26-4V10c-6-2-18-4-26 4zM32 14v42"/>',
+    '<path d="M32 4l26 30-26 26L6 34zM32 4L20 36l12 24 12-24zM20 36h24M6 34l14 2M58 34l-14 2"/>',
+    '<path d="M28 10h8v50h-8zM36 12c10-2 18 0 22 8-2 12-12 14-22 10z"/>',
+    '<circle cx="32" cy="32" r="26"/><path d="M32 12l6 20-6 20-6-20zM26 32h12M9 32h4M51 32h4"/>',
+    '<path d="M32 4l16 20h-8l14 18H10l14-18h-8zM28 42h8v16h-8z"/>',
+    '<path d="M32 6c34 0 28 34 14 36v12H18V42C4 40-2 6 32 6zM28 54v-8M36 54v-8"/><circle cx="23" cy="28" r="5"/><circle cx="41" cy="28" r="5"/>',
+    '<path d="M22 8h20l-6 12c26 12 26 38 8 38H20C2 58 2 32 28 20z"/>',
+    '<path d="M16 6c34 8 34 44 0 52zM6 32h50M48 24l8 8-8 8"/>',
+    '<ellipse cx="32" cy="18" rx="22" ry="9"/><path d="M10 18v10c0 12 44 12 44 0V18M10 28v10c0 12 44 12 44 0V28M10 38v10c0 12 44 12 44 0V38"/>',
+    '<path d="M32 4c12 12 10 22 0 26-10-4-12-14 0-26zM24 32h16l-4 28h-8z"/>',
+    '<circle cx="32" cy="32" r="26"/><path d="M32 15l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z"/>',
+    '<path d="M6 34c0-38 52-38 52 0zM24 34h16v22H24z"/><circle cx="24" cy="22" r="4"/><circle cx="40" cy="20" r="5"/>',
+    '<circle cx="32" cy="40" r="18"/><circle cx="32" cy="40" r="12"/><path d="M24 8h16l6 8-14 10-14-10z"/>',
+    '<path d="M10 8h32v48H10zM17 18h18M17 27h18M17 36h11M50 12l8 4-15 32-8 6v-10z"/>',
+    '<path d="M27 58V10q5-8 10 0v20h6V20h8v18H37v20zM27 42H13V26h8v8h6z"/>',
+    '<circle cx="32" cy="32" r="26"/><path d="M32 6v52M6 32h52M14 14l36 36M50 14L14 50"/><path d="M32 32l13-19-6 22z" stroke-width="4"/>',
+    '<path d="M32 4l24 14v28L32 60 8 46V18zM14 42l12-20 9 13 5-7 10 14z"/>'
+  ];
+
+  // Запас: 52 разные карты, 28 костей домино и 33 плитки с буквами
+  const ranks = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+  const suits = ['♠', '♥', '♣', '♦'];
+  const letters = 'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ';
+  const pairs = [];
+  for (let a = 0; a < 7; a++) for (let b = a; b < 7; b++) pairs.push([a, b]);
+  const spots = [[], [4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]];
+  const dots = (n, y) => spots[n].map(p =>
+    `<path stroke-width="5" d="M${24 + p % 3 * 8} ${y + Math.floor(p / 3) * 8}h.1"/>`).join('');
+  const playingCard = n => `<rect x="13" y="4" width="38" height="56" rx="5"/><text x="32" y="29" font-size="22">${ranks[n % 13]}</text><text x="32" y="52" font-size="24">${suits[Math.floor(n / 13)]}\uFE0E</text>`;
+  const domino = ([a, b]) => `<rect x="17" y="3" width="30" height="58" rx="5"/><path d="M17 32h30"/>${dots(a, 10)}${dots(b, 39)}`;
+  const tile = ch => `<rect x="9" y="9" width="46" height="46" rx="7"/><text x="32" y="43" font-size="32">${ch}</text>`;
+  const extra = [];
+  for (let i = 0; i < 52; i++) {
+    extra.push(playingCard(i * 23 % 52));
+    if (i < 28) extra.push(domino(pairs[i * 11 % 28]));
+    if (i < 33) extra.push(tile(letters[i * 7 % 33]));
+  }
+  const pool = [];
+  let next = 0;
+  drawn.forEach((item, i) => {
+    pool.push(item);
+    if (i % 2) pool.push(extra[next++]);
+  });
+  pool.push(...extra.slice(next));
+
+  const colors = ['#b8322a', '#1f66a8', '#3c8a3c', '#6b3a94', '#b87800'];
+  const layer = document.getElementById('backdrop');
+
+  function findPoints(width, height, size, blocks, gap) {
+    const points = [];
+    const tryPoint = (x, y) => {
+      if (y > height - size / 2) return;
+      if (blocks.some(b => x > b.l && x < b.r && y > b.t && y < b.b)) return;
+      if (points.some(p => Math.hypot(p.x - x, p.y - y) < gap)) return;
+      points.push({ x, y });
+    };
+    // Сначала промежутки под карточками, затем остальное место
+    blocks.filter(b => b.card).forEach(b => {
+      [.16, .5, .84].forEach(k => tryPoint(b.l + (b.r - b.l) * k, b.b + 30));
+    });
+    const cols = Math.max(2, Math.round(width / (gap * 1.25)));
+    let row = 0;
+    for (let y = size / 2; y < height; y += gap * .6, row++) {
+      for (let c = 0; c <= cols; c++) {
+        const shift = c === 0 || c === cols ? 0 : (row % 2 ? 18 : -18);
+        tryPoint(12 + (width - 24) * c / cols + shift, y + (c % 2 ? gap * .3 : 0));
+      }
+    }
+    return points;
+  }
+
+  function draw() {
+    const base = document.body.getBoundingClientRect();
+    const width = document.body.clientWidth;
+    const height = document.body.offsetHeight;
+    const size = width < 700 ? 62 : 84;
+    const blocks = [...document.querySelectorAll('#logo, .bar, .card, .gallery, #detail section')]
+      .map(node => ({ node, r: node.getBoundingClientRect() }))
+      .filter(x => x.r.width)
+      .map(({ node, r }) => {
+        const pad = node.id === 'logo' ? size / 2 : 0;
+        return { card: node.matches('.card, section'), l: r.left - base.left - pad, r: r.right - base.left + pad,
+          t: r.top - base.top - pad, b: r.bottom - base.top + pad };
+      });
+
+    // Если предметов не хватает, они ставятся реже, но не повторяются
+    let gap = size * 1.2;
+    let points = findPoints(width, height, size, blocks, gap);
+    while (points.length > pool.length) {
+      gap *= 1.15;
+      points = findPoints(width, height, size, blocks, gap);
+    }
+    points.sort((a, b) => a.y - b.y);
+    layer.innerHTML = points.map((p, i) => {
+      const color = colors[i % colors.length];
+      return `<svg viewBox="0 0 64 64" width="${size}" height="${size}" fill="${color}" fill-opacity=".3" stroke="${color}" style="left:${p.x - size / 2}px;top:${p.y - size / 2}px;transform:rotate(${i * 47 % 60 - 30}deg)">${pool[i].replace(/<text/g, '<text fill-opacity="1"')}</svg>`;
+    }).join('');
+  }
+
+  let frame = 0;
+  const schedule = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(draw); };
+  new ResizeObserver(schedule).observe(document.getElementById('wrap'));
+  addEventListener('resize', schedule);
+})();
+
+// ===== Логотип: подходит любой из этих файлов =====
+(() => {
+  const files = ['logo.png', 'logo.jpg', 'logo.jpeg', 'logo.webp'];
+  const img = new Image();
+  img.alt = 'Настолки';
+  img.onload = () => document.getElementById('logo').replaceChildren(img);
+  img.onerror = () => { if (files.length) img.src = files.shift(); };
+  img.src = files.shift();
+})();
+
+// ===== Игры =====
 const KEY = 'my-board-games';
 const $ = id => document.getElementById(id);
 const form = $('form');
@@ -195,11 +307,11 @@ function photo(src, alt, onFail) {
 }
 
 function cover(g) {
-  const queue = photosOf(g);
+  const urls = photosOf(g);
   const blank = () => el('div', g.title, 'nocover');
-  if (!queue.length) return blank();
-  const img = photo(queue.shift(), g.title, () => {
-    if (queue.length) img.src = queue.shift();
+  if (!urls.length) return blank();
+  const img = photo(urls.shift(), g.title, () => {
+    if (urls.length) img.src = urls.shift();
     else img.replaceWith(blank());
   });
   img.className = 'cover';
@@ -328,12 +440,6 @@ form.onsubmit = e => {
   save();
 };
 
-$('theme').value = themeChoice;
-$('theme').onchange = e => {
-  themeChoice = e.target.value;
-  try { localStorage.setItem(THEME_KEY, themeChoice); } catch {}
-  applyTheme();
-};
 $('add').onclick = () => openForm();
 $('cancel').onclick = () => $('editDlg').close();
 ['search', 'fPlayers', 'fTime'].forEach(id => $(id).oninput = render);
